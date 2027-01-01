@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitabNest — Warm Editorial Fusion Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      /* Default: Warm Editorial Fusion (Light Classic Cream + Bold Espresso Accents) */
+      --bg-canvas: #F8F3EC;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F0E7DC;
+      --bg-nav: rgba(248, 243, 236, 0.84);
+      --ink-main: #1A120E;
+      --ink-sub: #4A4A46;
+      --ink-muted: #6F665D;
+      --accent-dark: #3A2418;
+      --accent-caramel: #6B4A2E;
+      --accent-latte: #A88462;
+      --accent-cream: #D5C4AE;
+      --border-hairline: rgba(58, 36, 24, 0.14);
+      --shadow-card: 0 12px 30px -18px rgba(26, 18, 14, 0.25);
+      --hero-left-bg: linear-gradient(145deg, #FFFFFF 0%, #F4ECE1 100%);
+    }
+
+    body.dark-mode {
+      --bg-canvas: #1A120E;
+      --bg-card: #241812;
+      --bg-soft: #3A2418;
+      --bg-nav: rgba(26, 18, 14, 0.82);
+      --ink-main: #F3EAE0;
+      --ink-sub: #D5C4AE;
+      --ink-muted: rgba(213, 196, 174, 0.68);
+      --accent-dark: #D5C4AE;
+      --accent-caramel: #A88462;
+      --accent-latte: #D5C4AE;
+      --accent-cream: #6B4A2E;
+      --border-hairline: rgba(168, 132, 98, 0.24);
+      --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.72);
+      --hero-left-bg: linear-gradient(145deg, #2D1E16 0%, #1F140F 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* Soft atmospheric wash */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -80px;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 132, 98, 0.22) 0%, transparent 70%);
+      filter: blur(48px);
+    }
+    .orb-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -80px;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(107, 74, 46, 0.16) 0%, transparent 72%);
+      filter: blur(55px);
+    }
+
+    /* Subtle vintage paper grain */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.03;
+      background-image: radial-gradient(rgba(26, 18, 14, 0.8) 0.6px, transparent 0.6px);
+      background-size: 6px 6px;
+    }
+    body.dark-mode .grain-overlay {
+      opacity: 0.04;
+      background-image: radial-gradient(rgba(213, 196, 174, 0.9) 0.6px, transparent 0.6px);
+    }
+
+    /* Gen Z classic marquee ribbon */
+    .marquee-track {
+      display: flex;
+      gap: 2.5rem;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .glass-nav {
+      background: var(--bg-nav);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .fusion-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+    }
+    .fusion-card:hover {
+      border-color: var(--accent-latte);
+      transform: translateY(-5px);
+    }
+
+    .hero-left-card {
+      background: var(--hero-left-bg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Signature Espresso Spotlight Block (creates the Gen Z contrast!) */
+    .espresso-spotlight {
+      background: linear-gradient(155deg, #3A2418 0%, #1A120E 100%);
+      border: 1px solid rgba(168, 132, 98, 0.38);
+      color: #F3EAE0;
+      box-shadow: 0 22px 45px -20px rgba(26, 18, 14, 0.55);
+    }
+
+    .fusion-surface {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3A2418 0%, #6B4A2E 100%);
+      color: #FBF8F4;
+      border: 1px solid rgba(168, 132, 98, 0.3);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #6B4A2E 0%, #A88462 100%);
+      color: #1A120E;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -8px rgba(107, 74, 46, 0.48);
+    }
+    .btn-primary:active { transform: scale(0.95); }
+
+    body.dark-mode .btn-primary {
+      background: linear-gradient(135deg, #6B4A2E 0%, #A88462 100%);
+      color: #1A120E;
+    }
+    body.dark-mode .btn-primary:hover {
+      background: linear-gradient(135deg, #A88462 0%, #D5C4AE 100%);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-main);
+      border: 1px solid var(--border-hairline);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-soft);
+      border-color: var(--accent-latte);
+    }
+    .btn-secondary:active { transform: scale(0.96); }
+
+    .pill-tab {
+      color: var(--ink-sub);
+      transition: all 0.22s ease;
+    }
+    .pill-tab:hover {
+      color: var(--ink-main);
+      background: rgba(168, 132, 98, 0.16);
+    }
+    .pill-tab.active {
+      background: #1A120E;
+      color: #F8F3EC;
+      font-weight: 600;
+      box-shadow: 0 4px 14px -4px rgba(26, 18, 14, 0.42);
+    }
+    body.dark-mode .pill-tab.active {
+      background: #D5C4AE;
+      color: #1A120E;
+    }
+
+    .fusion-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fusion-input:focus {
+      border-color: var(--accent-caramel);
+      box-shadow: 0 0 0 3px rgba(168, 132, 98, 0.22);
+    }
+    .fusion-input::placeholder { color: var(--ink-muted); }
+
+    .book-cover {
+      position: relative;
+      border-radius: 10px 16px 16px 10px;
+      overflow: hidden;
+      box-shadow: inset 10px 0 18px rgba(0, 0, 0, 0.28), 0 14px 26px -12px rgba(26, 18, 14, 0.44);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fusion-card:hover .book-cover,
+    .espresso-spotlight:hover .book-cover {
+      transform: rotate(-2deg) scale(1.04);
+    }
+    .book-spine {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 11px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.4), rgba(255, 255, 255, 0.14) 55%, rgba(0, 0, 0, 0.1));
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.34); }
+      65% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop { animation: popBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-enter { animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes modalZoom {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-enter { animation: modalZoom 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .checkmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: strokeDraw 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .checkmark-check {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: strokeDraw 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+    }
+    @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
+
+    .flying-bag-dot {
+      position: fixed;
+      z-index: 999;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3A2418, #A88462);
+      color: #FBF8F4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(26, 18, 14, 0.45);
+      pointer-events: none;
+      transition: transform 0.62s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.62s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="ambient-bg">
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+  </div>
+  <div class="grain-overlay"></div>
+
+  <div class="relative z-10 flex flex-col min-h-screen">
+    <!-- GEN Z CLASSIC MARQUEE STRIP -->
+    <div class="bg-[#1A120E] text-[#D5C4AE] text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2 overflow-hidden border-b border-[#A88462]/25">
+      <div class="marquee-track">
+        <span>✦ Cozy Chai Reads</span>
+        <span>• Urdu Classics &amp; Modern Fiction</span>
+        <span>• Curate Your My Nest Shelves</span>
+        <span>• Cash on Delivery Across Pakistan</span>
+        <span>• Mocha Earth × Classic Editorial</span>
+        <span>✦ Cozy Chai Reads</span>
+        <span>• Urdu Classics &amp; Modern Fiction</span>
+        <span>• Curate Your My Nest Shelves</span>
+        <span>• Cash on Delivery Across Pakistan</span>
+        <span>• Mocha Earth × Classic Editorial</span>
+      </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="glass-nav sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <button id="brandBtn" class="flex items-center gap-2.5 group shrink-0">
+          <span class="w-9 h-9 rounded-full flex items-center justify-center bg-gradient-to-br from-[#3A2418] to-[#6B4A2E] text-[#F8F3EC] shadow-md group-hover:rotate-6 transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+          </span>
+          <div class="text-left leading-none">
+            <span class="font-serif-editorial text-xl font-bold tracking-tight">Kitab<span class="italic text-[#A88462]">Nest</span></span>
+            <span class="hidden sm:block text-[9px] tracking-[0.24em] uppercase text-[#A88462] mt-0.5 font-semibold">Modern Classic</span>
+          </div>
+        </button>
+
+        <!-- Nav Pills -->
+        <nav class="hidden md:flex items-center gap-1 p-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-soft)]" aria-label="Primary navigation">
+          <button data-nav="discover" class="nav-btn role-public pill-tab active px-4 py-1.5 rounded-full text-sm">Discover</button>
+          <button data-nav="browse" class="nav-btn role-all pill-tab px-4 py-1.5 rounded-full text-sm">Browse</button>
+          <button data-nav="categories" class="nav-btn role-all pill-tab px-4 py-1.5 rounded-full text-sm">Categories</button>
+          <button data-nav="mynest" class="nav-btn role-customer hidden pill-tab px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+            My Nest <span id="nestCountBadge" class="text-[11px] px-1.5 py-0.2 rounded-full bg-[#A88462] text-[#1A120E] font-bold">0</span>
+          </button>
+          <button data-nav="orders" class="nav-btn role-customer hidden pill-tab px-4 py-1.5 rounded-full text-sm">Orders</button>
+          <button data-nav="profile" class="nav-btn role-customer hidden pill-tab px-4 py-1.5 rounded-full text-sm">Profile</button>
+          <button data-nav="admin" class="nav-btn role-admin hidden pill-tab px-4 py-1.5 rounded-full text-sm">Admin Studio</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Mood Toggle: Cream Fusion vs Late Night Mocha -->
+          <button id="themeToggleBtn" title="Switch Warm Cream / Dark Mocha vibe" class="btn-secondary p-2.5 rounded-full flex items-center justify-center" aria-label="Toggle theme">
+            <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-[#A88462]"></i>
+          </button>
+          <button id="openCartBtn" class="btn-secondary px-3 py-2 rounded-full text-sm flex items-center gap-2" aria-label="Open Cart">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-[#A88462]"></i>
+            <span class="hidden sm:inline font-semibold">Bag</span>
+            <span id="cartCountBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#6B4A2E] text-[#FBF8F4] text-xs font-bold flex items-center justify-center">0</span>
+          </button>
+          <button id="openAuthBtn" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="authBtnLabel">Sign In</span>
+          </button>
+          <button id="logoutBtn" class="hidden btn-secondary px-3 py-2 rounded-full text-xs font-semibold flex items-center gap-1" title="Sign Out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5 text-[#A88462]"></i>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+          <button id="mobileMenuBtn" class="md:hidden btn-secondary p-2 rounded-full" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div id="mobileNav" class="hidden md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-3 flex flex-wrap gap-2">
+        <button data-nav="discover" class="nav-btn role-public pill-tab active px-3.5 py-1.5 rounded-full text-xs">Discover</button>
+        <button data-nav="browse" class="nav-btn role-all pill-tab px-3.5 py-1.5 rounded-full text-xs">Browse</button>
+        <button data-nav="categories" class="nav-btn role-all pill-tab px-3.5 py-1.5 rounded-full text-xs">Categories</button>
+        <button data-nav="mynest" class="nav-btn role-customer hidden pill-tab px-3.5 py-1.5 rounded-full text-xs">My Nest</button>
+        <button data-nav="orders" class="nav-btn role-customer hidden pill-tab px-3.5 py-1.5 rounded-full text-xs">Orders</button>
+        <button data-nav="profile" class="nav-btn role-customer hidden pill-tab px-3.5 py-1.5 rounded-full text-xs">Profile</button>
+        <button data-nav="admin" class="nav-btn role-admin hidden pill-tab px-3.5 py-1.5 rounded-full text-xs">Admin Studio</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+
+      <!-- ==================== VIEW: DISCOVER ==================== -->
+      <section id="view-discover" class="view-section animate-fade-up space-y-10">
+        <!-- Asymmetric Bento Hero: Classic Cream Left + Bold Espresso Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8 hero-left-card rounded-[30px] p-6 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-14 -top-14 w-56 h-56 rounded-full bg-[#A88462]/15 blur-2xl pointer-events-none"></div>
+            <div>
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[var(--accent-caramel)] text-xs font-semibold mb-5">
+                <span class="w-2 h-2 rounded-full bg-[#A88462] animate-pulse"></span>
+                Gen Z aesthetic · Classic soul
+              </div>
+              <h1 class="font-serif-editorial text-4xl sm:text-5xl lg:text-[54px] leading-[1.07] font-bold max-w-2xl">
+                Find your next <span class="italic text-[#A88462]">late-night</span> chapter.
+              </h1>
+              <p class="mt-4 text-sm sm:text-base text-[var(--ink-sub)] max-w-xl leading-relaxed">
+                Where timeless Urdu classics meet effortless modern design. Search by mood or language, curate your <strong>My Nest</strong> shelves, post honest reviews, and check out in seconds.
+              </p>
+            </div>
+
+            <!-- Hero Search -->
+            <div class="mt-7 flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#A88462] absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input id="heroSearchInput" type="text" placeholder="Search title, author, mood, or Urdu classics..." class="fusion-input w-full rounded-full pl-11 pr-4 py-3 text-sm" />
+              </div>
+              <button id="heroSearchBtn" class="btn-primary px-6 py-3 rounded-full text-sm font-semibold shrink-0 flex items-center justify-center gap-2">
+                Explore <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Genre Pills -->
+            <div class="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="heroMoodPills"></div>
+          </div>
+
+          <!-- Bold Espresso Spotlight Card (signature contrast piece!) -->
+          <div class="lg:col-span-4 espresso-spotlight rounded-[30px] p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -bottom-10 -left-10 w-44 h-44 rounded-full bg-[#A88462]/20 blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <span class="text-[10px] uppercase tracking-[0.22em] text-[#D5C4AE] font-semibold">Editor's Pick</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-[#6B4A2E]/70 text-[#FBF8F4] border border-[#A88462]/40 font-semibold">★ 4.9</span>
+            </div>
+            <div id="spotlightBookCard" class="my-5 flex flex-col items-center text-center relative z-10"></div>
+            <div class="grid grid-cols-2 gap-2.5 relative z-10">
+              <button id="spotlightViewBtn" class="px-3 py-2.5 rounded-full text-xs font-semibold border border-[#D5C4AE]/30 text-[#F3EAE0] hover:bg-[#3A2418] transition">Read Details</button>
+              <button id="spotlightCartBtn" class="px-3 py-2.5 rounded-full text-xs font-bold bg-[#D5C4AE] text-[#1A120E] hover:bg-[#E9DEC8] transition active:scale-95">Add to Bag</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Info Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="fusion-surface rounded-2xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[var(--bg-soft)] flex items-center justify-center text-[#A88462]">
+              <i data-lucide="library" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div id="statTotalBooks" class="text-xl font-bold">8</div>
+              <div class="text-xs text-[var(--ink-muted)]">Curated Titles</div>
+            </div>
+          </div>
+          <div class="fusion-surface rounded-2xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[var(--bg-soft)] flex items-center justify-center text-[#A88462]">
+              <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div id="statShelfCount" class="text-xl font-bold">0</div>
+              <div class="text-xs text-[var(--ink-muted)]">In My Nest</div>
+            </div>
+          </div>
+          <div class="fusion-surface rounded-2xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[var(--bg-soft)] flex items-center justify-center text-[#A88462]">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xl font-bold">3NF + NoSQL</div>
+              <div class="text-xs text-[var(--ink-muted)]">Hybrid Ready UI</div>
+            </div>
+          </div>
+          <div class="fusion-surface rounded-2xl p-4 flex flex-col justify-center">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] uppercase tracking-[0.18em] text-[#A88462] font-bold">Mocha × Cream</span>
+              <span class="text-[10px] text-[var(--ink-muted)]">Theme</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span title="#F8F3EC Warm Cream" class="w-5 h-5 rounded-full border border-[#A88462]/40" style="background:#F8F3EC"></span>
+              <span title="#D5C4AE Oat Cream" class="w-5 h-5 rounded-full border border-[#A88462]/40" style="background:#D5C4AE"></span>
+              <span title="#A88462 Latte Gold" class="w-5 h-5 rounded-full" style="background:#A88462"></span>
+              <span title="#6B4A2E Caramel" class="w-5 h-5 rounded-full" style="background:#6B4A2E"></span>
+              <span title="#3A2418 Dark Roast" class="w-5 h-5 rounded-full" style="background:#3A2418"></span>
+              <span title="#1A120E Espresso" class="w-5 h-5 rounded-full" style="background:#1A120E"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trending Shelf -->
+        <div>
+          <div class="flex items-end justify-between mb-5 gap-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Reader Favorites</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold mt-1">Featured Collection</h2>
+            </div>
+            <button id="seeAllBooksBtn" class="text-sm text-[#A88462] hover:text-[var(--ink-main)] font-semibold flex items-center gap-1 shrink-0 transition">
+              See all <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="featuredBooksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </div>
+
+        <!-- Why Readers Love KitabNest -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="fusion-surface rounded-3xl p-6 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] flex items-center justify-center text-[#A88462] shrink-0">
+              <i data-lucide="feather" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif-editorial text-lg font-bold">Curated Urdu &amp; English</h3>
+              <p class="text-xs text-[var(--ink-sub)] mt-1 leading-relaxed">Handpicked classics, poetry, and modern hits without endless clutter.</p>
+            </div>
+          </div>
+          <div class="fusion-surface rounded-3xl p-6 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] flex items-center justify-center text-[#A88462] shrink-0">
+              <i data-lucide="book-open-text" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif-editorial text-lg font-bold">Free Look-Inside Preview</h3>
+              <p class="text-xs text-[var(--ink-sub)] mt-1 leading-relaxed">Sample opening pages in Cream, Sepia, or Night mode before ordering.</p>
+            </div>
+          </div>
+          <div class="fusion-surface rounded-3xl p-6 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] flex items-center justify-center text-[#A88462] shrink-0">
+              <i data-lucide="truck" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif-editorial text-lg font-bold">Fast Cash on Delivery</h3>
+              <p class="text-xs text-[var(--ink-sub)] mt-1 leading-relaxed">Pay safely at your doorstep with easy 7-day replacement guarantee.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Quote Spotlight (Rich Espresso Contrast Band) -->
+        <div class="espresso-spotlight rounded-[32px] p-8 sm:p-12 text-center relative overflow-hidden">
+          <div class="absolute -top-16 left-1/4 w-64 h-64 rounded-full bg-[#A88462]/15 blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+            <span class="text-[11px] uppercase tracking-[0.26em] text-[#A88462] font-bold">Note for the Soul</span>
+            <blockquote class="font-serif-editorial italic text-2xl sm:text-4xl leading-snug text-[#F3EAE0]">
+              &ldquo;A room without books is like a body without a soul.&rdquo;
+            </blockquote>
+            <div class="text-xs tracking-[0.2em] uppercase text-[#D5C4AE]/70">— Marcus Tullius Cicero</div>
+            <div class="pt-2">
+              <button data-nav="categories" class="px-6 py-2.5 rounded-full text-xs font-bold bg-[#D5C4AE] text-[#1A120E] hover:bg-[#E9DEC8] transition active:scale-95">
+                Explore Genres
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Community Reader Reviews -->
+        <div>
+          <div class="flex items-end justify-between mb-5 gap-4 flex-wrap">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Community Notes</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold mt-1">What Readers Are Saying</h2>
+            </div>
+            <button data-nav="browse" class="text-sm text-[#A88462] hover:text-[var(--ink-main)] font-semibold flex items-center gap-1 transition">
+              Write a review <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="homeReviewsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- Cozy Newsletter Band -->
+        <div class="hero-left-card rounded-[30px] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-lg">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Sunday Reading Letter</span>
+            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-bold mt-1">One cozy book pick, every week.</h3>
+            <p class="text-sm text-[var(--ink-sub)] mt-1.5">Zero spam—just fresh Urdu classics, restock alerts, and late-night recommendations.</p>
+          </div>
+          <form id="newsletterForm" class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto lg:min-w-[380px]">
+            <input id="newsletterEmail" required type="email" placeholder="your@email.com" class="fusion-input flex-1 rounded-full px-5 py-3 text-sm" />
+            <button type="submit" class="btn-primary px-6 py-3 rounded-full text-sm font-semibold shrink-0">Join Letter</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: BROWSE ==================== -->
+      <section id="view-browse" class="view-section hidden animate-fade-up space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Full Catalogue</span>
+            <h2 class="font-serif-editorial text-3xl font-bold mt-1">Browse &amp; Filter Books</h2>
+          </div>
+          <p id="browseResultCount" class="text-sm text-[var(--ink-muted)]">Showing 8 books</p>
+        </div>
+
+        <div class="fusion-surface rounded-3xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="relative lg:col-span-2">
+            <i data-lucide="search" class="w-4 h-4 text-[#A88462] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="browseSearchInput" type="text" placeholder="Search title, author, or tag..." class="fusion-input w-full rounded-full pl-10 pr-4 py-2.5 text-sm" />
+          </div>
+          <select id="filterCategory" class="fusion-input rounded-full px-4 py-2.5 text-sm cursor-pointer">
+            <option value="ALL">All Genres</option>
+          </select>
+          <select id="filterLanguage" class="fusion-input rounded-full px-4 py-2.5 text-sm cursor-pointer">
+            <option value="ALL">All Languages</option>
+            <option value="English">English</option>
+            <option value="Urdu">Urdu</option>
+          </select>
+          <select id="sortBooks" class="fusion-input rounded-full px-4 py-2.5 text-sm cursor-pointer">
+            <option value="popular">Sort: Popular</option>
+            <option value="rating">Sort: Highest Rated</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+
+        <div id="browseBooksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- ==================== VIEW: MY NEST ==================== -->
+      <section id="view-mynest" class="view-section hidden animate-fade-up space-y-6">
+        <div class="hero-left-card rounded-[28px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">HCI Personal Shelf Module</span>
+            <h2 class="font-serif-editorial text-3xl font-bold mt-1">My Nest Shelves</h2>
+            <p class="text-sm text-[var(--ink-sub)] mt-1">Keep track of every read — Want to Read, Reading, or Finished.</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="shelfTabs">
+            <button data-shelf="Want to Read" class="shelf-tab pill-tab active px-4 py-2 rounded-full text-xs sm:text-sm">Want to Read</button>
+            <button data-shelf="Reading" class="shelf-tab pill-tab px-4 py-2 rounded-full text-xs sm:text-sm">Reading</button>
+            <button data-shelf="Finished" class="shelf-tab pill-tab px-4 py-2 rounded-full text-xs sm:text-sm">Finished</button>
+          </div>
+        </div>
+        <div id="myNestGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== VIEW: ORDERS ==================== -->
+      <section id="view-orders" class="view-section hidden animate-fade-up space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Cash on Delivery History</span>
+            <h2 class="font-serif-editorial text-3xl font-bold mt-1">My Orders</h2>
+          </div>
+          <span class="text-xs px-3 py-1.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[var(--ink-sub)] font-medium">Simulated Oracle ORDERS Table</span>
+        </div>
+        <div id="ordersList" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== VIEW: ADMIN ==================== -->
+      <section id="view-admin" class="view-section hidden animate-fade-up space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Web Tech &amp; ADBMS Module</span>
+            <h2 class="font-serif-editorial text-3xl font-bold mt-1">Admin Studio</h2>
+          </div>
+          <button id="toggleAddBookBtn" class="btn-primary px-4 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add New Book
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="adminKpis"></div>
+
+        <form id="adminAddBookForm" class="hidden fusion-card rounded-3xl p-6 space-y-4">
+          <h3 class="font-serif-editorial text-xl font-bold">Add Book to Catalogue</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input id="newTitle" required type="text" placeholder="Book Title" class="fusion-input rounded-full px-4 py-2.5 text-sm" />
+            <input id="newAuthor" required type="text" placeholder="Author Name" class="fusion-input rounded-full px-4 py-2.5 text-sm" />
+            <select id="newCategory" class="fusion-input rounded-full px-4 py-2.5 text-sm">
+              <option>Fiction</option><option>Urdu Classics</option><option>Self-Growth</option><option>Sci-Fi</option><option>History</option><option>Poetry</option>
+            </select>
+            <select id="newLanguage" class="fusion-input rounded-full px-4 py-2.5 text-sm">
+              <option>English</option><option>Urdu</option>
+            </select>
+            <input id="newPrice" required type="number" min="100" placeholder="Price (PKR)" class="fusion-input rounded-full px-4 py-2.5 text-sm" />
+            <input id="newStock" required type="number" min="1" placeholder="Stock Qty" class="fusion-input rounded-full px-4 py-2.5 text-sm" />
+          </div>
+          <div class="flex gap-2 justify-end">
+            <button type="button" id="cancelAddBookBtn" class="btn-secondary px-4 py-2 rounded-full text-sm">Cancel</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-full text-sm font-semibold">Save Book</button>
+          </div>
+        </form>
+
+        <div class="fusion-surface rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <h3 class="font-serif-editorial text-xl font-bold mb-4">Manage All Orders</h3>
+          <table class="w-full text-left text-sm min-w-[600px]">
+            <thead>
+              <tr class="text-[#A88462] border-b border-[var(--border-hairline)] text-xs uppercase tracking-wider">
+                <th class="pb-3 font-semibold">Order ID</th>
+                <th class="pb-3 font-semibold">Customer</th>
+                <th class="pb-3 font-semibold">Items</th>
+                <th class="pb-3 font-semibold">Total</th>
+                <th class="pb-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTbody" class="divide-y divide-[var(--border-hairline)]"></tbody>
+          </table>
+        </div>
+
+        <!-- Admin Inventory (Soft Delete is_active = 0/1) -->
+        <div class="fusion-surface rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h3 class="font-serif-editorial text-xl font-bold">Book Inventory (Oracle <code>BOOKS</code>)</h3>
+            <span class="text-[11px] text-[#A88462] font-semibold">Soft Delete (`is_active`) keeps old orders intact</span>
+          </div>
+          <table class="w-full text-left text-sm min-w-[620px]">
+            <thead>
+              <tr class="text-[#A88462] border-b border-[var(--border-hairline)] text-xs uppercase tracking-wider">
+                <th class="pb-3 font-semibold">Title</th>
+                <th class="pb-3 font-semibold">Genre</th>
+                <th class="pb-3 font-semibold">Price</th>
+                <th class="pb-3 font-semibold">Stock</th>
+                <th class="pb-3 font-semibold">Status</th>
+                <th class="pb-3 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminBooksTbody" class="divide-y divide-[var(--border-hairline)]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <!-- ==================== VIEW: CATEGORIES HUB ==================== -->
+      <section id="view-categories" class="view-section hidden animate-fade-up space-y-6">
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Explore by Mood &amp; Genre</span>
+          <h2 class="font-serif-editorial text-3xl sm:text-4xl font-bold mt-1">Browse Categories</h2>
+          <p class="text-sm text-[var(--ink-sub)] mt-1">Pick a shelf that matches your mood today — Urdu classics, fiction, poetry, and more.</p>
+        </div>
+        <div id="categoriesHubGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== VIEW: USER PROFILE (CUSTOMER ONLY) ==================== -->
+      <section id="view-profile" class="view-section hidden animate-fade-up space-y-6">
+        <div class="hero-left-card rounded-[30px] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#3A2418] to-[#A88462] text-[#F8F3EC] flex items-center justify-center font-serif-editorial text-2xl font-bold shrink-0" id="profileAvatar">R</div>
+          <div class="flex-1">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Reader Profile · ADBMS User Module</span>
+            <h2 id="profileDisplayName" class="font-serif-editorial text-3xl font-bold mt-0.5">Reader</h2>
+            <p id="profileDisplayEmail" class="text-sm text-[var(--ink-muted)]">reader@example.com</p>
+          </div>
+          <div id="profileStatsRow" class="flex gap-3 flex-wrap"></div>
+        </div>
+
+        <form id="profileForm" class="fusion-surface rounded-3xl p-6 space-y-4 max-w-2xl">
+          <h3 class="font-serif-editorial text-xl font-bold">Delivery &amp; Contact Details</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-[#A88462] block mb-1 pl-2">Full Name</label>
+              <input id="profName" type="text" required class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-[#A88462] block mb-1 pl-2">Phone Number</label>
+              <input id="profPhone" type="text" placeholder="03XX-XXXXXXX" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#A88462] block mb-1 pl-2">Default Shipping Address</label>
+            <input id="profAddress" type="text" placeholder="House / Street / City" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+          </div>
+          <button type="submit" class="btn-primary px-6 py-2.5 rounded-full text-sm font-semibold">Save Profile</button>
+        </form>
+      </section>
+
+      <!-- ==================== VIEW: OUR STORY (ABOUT) ==================== -->
+      <section id="view-about" class="view-section hidden animate-fade-up space-y-8">
+        <div class="espresso-spotlight rounded-[32px] p-8 sm:p-12 relative overflow-hidden">
+          <div class="absolute -right-12 -bottom-12 w-60 h-60 rounded-full bg-[#A88462]/20 blur-3xl pointer-events-none"></div>
+          <div class="max-w-2xl relative z-10 space-y-4">
+            <span class="text-[11px] uppercase tracking-[0.24em] text-[#A88462] font-bold">About Our Story</span>
+            <h2 class="font-serif-editorial text-4xl sm:text-5xl font-bold text-[#F3EAE0] leading-tight">Crafted for readers who still love paper pages.</h2>
+            <p class="text-sm sm:text-base text-[#D5C4AE]/82 leading-relaxed">
+              KitabNest started with one simple idea: finding an Urdu classic or a cozy late-night read shouldn't feel cluttered, confusing, or slow. We blended classic literary warmth with modern usability so students and book lovers can discover, organize, review, and order books in seconds.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="fusion-card rounded-3xl p-6 space-y-2.5">
+            <div class="text-xs uppercase tracking-wider text-[#A88462] font-bold">01 · HCI Lab</div>
+            <h3 class="font-serif-editorial text-xl font-bold">Human-Centered Design</h3>
+            <p class="text-xs text-[var(--ink-sub)] leading-relaxed">Calm warm-cream contrast, clear navigation, My Nest reading shelves, and responsive layouts built around Nielsen's 10 usability heuristics.</p>
+          </div>
+          <div class="fusion-card rounded-3xl p-6 space-y-2.5">
+            <div class="text-xs uppercase tracking-wider text-[#A88462] font-bold">02 · Web Technology</div>
+            <h3 class="font-serif-editorial text-xl font-bold">Responsive Full-Stack</h3>
+            <p class="text-xs text-[var(--ink-sub)] leading-relaxed">Clean REST API design, Role-Based Access Control (Customer vs Admin), live filtering, shopping bag, and smooth Cash on Delivery checkout.</p>
+          </div>
+          <div class="fusion-card rounded-3xl p-6 space-y-2.5">
+            <div class="text-xs uppercase tracking-wider text-[#A88462] font-bold">03 · ADBMS Lab</div>
+            <h3 class="font-serif-editorial text-xl font-bold">Hybrid Database Layer</h3>
+            <p class="text-xs text-[var(--ink-sub)] leading-relaxed">Oracle 3NF handles ACID-safe orders &amp; stock locking (`PLACE_ORDER`), while MongoDB powers flexible book details, reviews, and TTL carts.</p>
+          </div>
+        </div>
+
+        <div class="fusion-surface rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.2em] text-[#A88462] font-bold">Project Team · CS-SP24 (6th Sem)</div>
+            <h3 class="font-serif-editorial text-2xl font-bold mt-1">Abdul Jalil &amp; Ammar Babar</h3>
+            <p class="text-xs text-[var(--ink-sub)] mt-1">Based in Rawalpindi, Pakistan · Unified Bookstore Prototype</p>
+          </div>
+          <button data-nav="faq" class="btn-primary px-6 py-3 rounded-full text-sm font-semibold shrink-0">Contact Us</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CASH ON DELIVERY INFO ==================== -->
+      <section id="view-cod" class="view-section hidden animate-fade-up space-y-8">
+        <div class="hero-left-card rounded-[30px] p-7 sm:p-10 space-y-3">
+          <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Shipping &amp; Payments</span>
+          <h2 class="font-serif-editorial text-3xl sm:text-4xl font-bold">Cash on Delivery (COD) Info</h2>
+          <p class="text-sm text-[var(--ink-sub)] max-w-2xl leading-relaxed">
+            No card or advance online transfer needed! Pay in cash right at your doorstep when your hardcover or paperback books arrive. Every order is flat-rate <strong>PKR 150</strong> delivery across Pakistan.
+          </p>
+        </div>
+
+        <div class="fusion-surface rounded-3xl p-6 sm:p-8 overflow-x-auto">
+          <h3 class="font-serif-editorial text-2xl font-bold mb-4">Estimated Delivery Timelines</h3>
+          <table class="w-full text-left text-sm min-w-[520px]">
+            <thead>
+              <tr class="text-[#A88462] border-b border-[var(--border-hairline)] text-xs uppercase tracking-wider">
+                <th class="pb-3 font-semibold">City / Region</th>
+                <th class="pb-3 font-semibold">Estimated Arrival</th>
+                <th class="pb-3 font-semibold">COD Fee</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border-hairline)]">
+              <tr><td class="py-3 font-semibold">Rawalpindi &amp; Islamabad</td><td class="py-3 text-[var(--ink-sub)]">1 – 2 working days</td><td class="py-3">PKR 150</td></tr>
+              <tr><td class="py-3 font-semibold">Lahore, Karachi, Peshawar, Faisalabad</td><td class="py-3 text-[var(--ink-sub)]">2 – 4 working days</td><td class="py-3">PKR 150</td></tr>
+              <tr><td class="py-3 font-semibold">Other Cities &amp; Towns</td><td class="py-3 text-[var(--ink-sub)]">4 – 6 working days</td><td class="py-3">PKR 150</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="fusion-card rounded-3xl p-6">
+            <div class="text-xs font-bold text-[#A88462]">Step 1</div>
+            <h4 class="font-serif-editorial text-lg font-bold mt-1">Place Your Order</h4>
+            <p class="text-xs text-[var(--ink-sub)] mt-1">Add books to your bag, enter your street address, and confirm COD checkout.</p>
+          </div>
+          <div class="fusion-card rounded-3xl p-6">
+            <div class="text-xs font-bold text-[#A88462]">Step 2</div>
+            <h4 class="font-serif-editorial text-lg font-bold mt-1">Stock Lock &amp; Packing</h4>
+            <p class="text-xs text-[var(--ink-sub)] mt-1">Your copy is reserved immediately in inventory (`PLACE_ORDER`) and bubble-wrapped safely.</p>
+          </div>
+          <div class="fusion-card rounded-3xl p-6">
+            <div class="text-xs font-bold text-[#A88462]">Step 3</div>
+            <h4 class="font-serif-editorial text-lg font-bold mt-1">Pay at Doorstep</h4>
+            <p class="text-xs text-[var(--ink-sub)] mt-1">Inspect your parcel condition, hand the rider cash, and enjoy your reading session!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: 7-DAY RETURN POLICY ==================== -->
+      <section id="view-returns" class="view-section hidden animate-fade-up space-y-8">
+        <div class="hero-left-card rounded-[30px] p-7 sm:p-10 space-y-3">
+          <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Worry-Free Guarantee</span>
+          <h2 class="font-serif-editorial text-3xl sm:text-4xl font-bold">7-Day Return &amp; Exchange Policy</h2>
+          <p class="text-sm text-[var(--ink-sub)] max-w-2xl leading-relaxed">
+            Received a damaged cover, misprinted pages, or the wrong title? Reach out within <strong>7 days of delivery</strong> and we'll exchange your book or refund your order with zero hassle.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="fusion-surface rounded-3xl p-6 space-y-3">
+            <h3 class="font-serif-editorial text-xl font-bold text-emerald-700 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5"></i> Eligible for Return</h3>
+            <ul class="space-y-2 text-xs text-[var(--ink-sub)] list-disc pl-5">
+              <li>Book arrived torn, wet, or damaged during transit.</li>
+              <li>Wrong title, author, or language edition shipped.</li>
+              <li>Printing defect (blank pages, missing chapters, inverted binding).</li>
+              <li>Unused copy returned in original packaging with order ID.</li>
+            </ul>
+          </div>
+          <div class="fusion-surface rounded-3xl p-6 space-y-3">
+            <h3 class="font-serif-editorial text-xl font-bold text-amber-700 flex items-center gap-2"><i data-lucide="alert-circle" class="w-5 h-5"></i> Not Eligible</h3>
+            <ul class="space-y-2 text-xs text-[var(--ink-sub)] list-disc pl-5">
+              <li>Books marked with pens, highlighters, or folded page corners after delivery.</li>
+              <li>Requests submitted after 7 days from the delivery confirmation date.</li>
+              <li>Change-of-mind returns without any defect (exchange can be requested).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="espresso-spotlight rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-serif-editorial text-2xl font-bold text-[#F3EAE0]">Need to request an exchange?</h3>
+            <p class="text-xs text-[#D5C4AE]/78 mt-1">Share your Order ID (e.g., ORD-24091) on our Contact page and our desk will respond within 24 hours.</p>
+          </div>
+          <button data-nav="faq" class="px-6 py-3 rounded-full text-xs font-bold bg-[#D5C4AE] text-[#1A120E] hover:bg-[#E9DEC8] transition shrink-0">Open Contact Form</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: FAQS & CONTACT ==================== -->
+      <section id="view-faq" class="view-section hidden animate-fade-up space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 fusion-surface rounded-3xl p-6 sm:p-8 space-y-3">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Help Center</span>
+            <h2 class="font-serif-editorial text-3xl font-bold mb-3">Frequently Asked Questions</h2>
+            <details open class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] cursor-pointer">
+              <summary class="text-sm font-semibold">How long does Cash on Delivery take?</summary>
+              <p class="text-xs text-[var(--ink-sub)] mt-2">Rawalpindi &amp; Islamabad orders arrive in 1–2 working days; Lahore, Karachi &amp; other major cities take 2–4 working days.</p>
+            </details>
+            <details class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] cursor-pointer">
+              <summary class="text-sm font-semibold">Can I read full books online?</summary>
+              <p class="text-xs text-[var(--ink-sub)] mt-2">No — full e-books are out of scope in our proposals. Every book includes a free "Read Sample" (Look Inside) preview before you order the print copy.</p>
+            </details>
+            <details class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] cursor-pointer">
+              <summary class="text-sm font-semibold">How do I become an Admin?</summary>
+              <p class="text-xs text-[var(--ink-sub)] mt-2">Public registration always creates a Customer account. Admin accounts are seeded directly inside the database with protected role-based access.</p>
+            </details>
+            <details class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] cursor-pointer">
+              <summary class="text-sm font-semibold">How does My Nest work?</summary>
+              <p class="text-xs text-[var(--ink-sub)] mt-2">After signing in as a Reader, tap the bookmark icon on any book to organize it into Want to Read, Reading, or Finished shelves.</p>
+            </details>
+            <details class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] cursor-pointer">
+              <summary class="text-sm font-semibold">What if a book arrives damaged?</summary>
+              <p class="text-xs text-[var(--ink-sub)] mt-2">You have a full 7-day return &amp; exchange window. Message us with your Order ID right here on the right.</p>
+            </details>
+          </div>
+
+          <!-- Contact Form -->
+          <form id="contactForm" class="lg:col-span-5 fusion-card rounded-[30px] p-7 space-y-3.5">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Get in Touch</span>
+            <h3 class="font-serif-editorial text-2xl font-bold">Send us a message</h3>
+            <p class="text-xs text-[var(--ink-muted)]">Dispatch Desk: Mon – Sat · 10 AM – 8 PM · <code>hello@kitabnest.pk</code></p>
+            <input id="contactName" required type="text" placeholder="Your Name" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+            <input id="contactEmail" required type="email" placeholder="Email Address" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+            <textarea id="contactMsg" required rows="4" placeholder="Ask about a book, Order ID, or return request..." class="fusion-input w-full rounded-2xl px-4 py-2.5 text-sm resize-none"></textarea>
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-full text-sm font-semibold">Send Message</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: 404 / ERROR PAGE ==================== -->
+      <section id="view-404" class="view-section hidden animate-fade-up">
+        <div class="hero-left-card rounded-[32px] p-10 sm:p-16 text-center max-w-2xl mx-auto my-8 space-y-5">
+          <div class="w-20 h-20 mx-auto rounded-full bg-[var(--bg-soft)] border border-[#A88462]/40 flex items-center justify-center text-[#A88462]">
+            <i data-lucide="book-x" class="w-9 h-9"></i>
+          </div>
+          <div class="text-xs uppercase tracking-[0.25em] text-[#A88462] font-bold">Error 404 · Page Missing</div>
+          <h2 class="font-serif-editorial text-4xl sm:text-5xl font-bold">Looks like this chapter is torn out.</h2>
+          <p class="text-sm text-[var(--ink-sub)] max-w-md mx-auto leading-relaxed">
+            The page you're looking for doesn't exist in our library or has been moved to another shelf. Let's get you back to your reading list!
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3 justify-center">
+            <button data-nav="discover" class="btn-primary px-6 py-3 rounded-full text-sm font-semibold">Back to Discover</button>
+            <button data-nav="browse" class="btn-secondary px-6 py-3 rounded-full text-sm font-semibold">Browse Books</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RICH EDITORIAL FOOTER -->
+    <footer class="mt-14 bg-[#1A120E] text-[#D5C4AE] border-t border-[#A88462]/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Brand Column -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center bg-gradient-to-br from-[#6B4A2E] to-[#A88462] text-[#1A120E]">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+            </span>
+            <span class="font-serif-editorial text-2xl font-bold text-[#F3EAE0]">Kitab<span class="italic text-[#A88462]">Nest</span></span>
+          </div>
+          <p class="text-xs text-[#D5C4AE]/72 leading-relaxed max-w-xs">
+            A calm, aesthetic online bookstore crafted for Urdu classics, modern fiction, and late-night readers across Pakistan.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <button data-nav="about" class="w-8 h-8 rounded-full border border-[#A88462]/35 flex items-center justify-center hover:bg-[#3A2418] transition" aria-label="Instagram">
+              <i data-lucide="instagram" class="w-3.5 h-3.5 text-[#D5C4AE]"></i>
+            </button>
+            <button data-nav="faq" class="w-8 h-8 rounded-full border border-[#A88462]/35 flex items-center justify-center hover:bg-[#3A2418] transition" aria-label="Email">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-[#D5C4AE]"></i>
+            </button>
+            <button data-nav="browse" class="w-8 h-8 rounded-full border border-[#A88462]/35 flex items-center justify-center hover:bg-[#3A2418] transition" aria-label="Library">
+              <i data-lucide="library" class="w-3.5 h-3.5 text-[#D5C4AE]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Explore Column -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-[#A88462]">Explore</h4>
+          <ul class="space-y-2 text-xs text-[#D5C4AE]/80">
+            <li><button data-nav="discover" class="hover:text-white transition">Discover Home</button></li>
+            <li><button data-nav="browse" class="hover:text-white transition">Browse All Books</button></li>
+            <li><button data-nav="categories" class="hover:text-white transition">Genre Categories</button></li>
+            <li><button data-nav="about" class="hover:text-white transition">About Our Story</button></li>
+          </ul>
+        </div>
+
+        <!-- Reader Help Column -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-[#A88462]">Reader Care</h4>
+          <ul class="space-y-2 text-xs text-[#D5C4AE]/80">
+            <li><button data-nav="cod" class="hover:text-white transition">Cash on Delivery Info</button></li>
+            <li><button data-nav="returns" class="hover:text-white transition">7-Day Return Policy</button></li>
+            <li><button data-nav="faq" class="hover:text-white transition">FAQs &amp; Contact</button></li>
+            <li><button data-nav="404" class="hover:text-white transition">Preview 404 Page</button></li>
+          </ul>
+        </div>
+
+        <!-- Delivery & Campus Column -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-[#A88462]">Dispatch Desk</h4>
+          <ul class="space-y-2 text-xs text-[#D5C4AE]/78">
+            <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#A88462] shrink-0"></i> Rawalpindi &amp; Islamabad, PK</li>
+            <li class="flex items-center gap-2"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#A88462] shrink-0"></i> Mon – Sat · 10 AM to 8 PM</li>
+            <li class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-[#A88462] shrink-0"></i> hello@kitabnest.pk</li>
+          </ul>
+          <div class="pt-2 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full border border-[#D5C4AE]/40" style="background:#F8F3EC" title="#F8F3EC"></span>
+            <span class="w-4 h-4 rounded-full" style="background:#D5C4AE" title="#D5C4AE"></span>
+            <span class="w-4 h-4 rounded-full" style="background:#A88462" title="#A88462"></span>
+            <span class="w-4 h-4 rounded-full" style="background:#6B4A2E" title="#6B4A2E"></span>
+            <span class="w-4 h-4 rounded-full" style="background:#3A2418" title="#3A2418"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div class="border-t border-[#A88462]/18">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#D5C4AE]/55">
+          <div>© 2027 KitabNest · Mocha × Cream Editorial Edition</div>
+          <div>Interactive demo runs locally in browser memory · No live backend</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== BOOK DETAILS MODAL ==================== -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1A120E]/55 backdrop-blur-xs">
+    <div class="fusion-card modal-enter rounded-[28px] w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button id="closeBookModalBtn" class="absolute top-5 right-5 btn-secondary p-2 rounded-full" aria-label="Close modal">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div id="bookModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="cartBackdrop" class="absolute inset-0 bg-[#1A120E]/45 backdrop-blur-xs"></div>
+    <aside class="drawer-enter absolute right-0 top-0 bottom-0 w-full max-w-md bg-[var(--bg-canvas)] border-l border-[var(--border-hairline)] p-6 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)]">
+        <div>
+          <h3 class="font-serif-editorial text-2xl font-bold">Your Reading Bag</h3>
+          <p class="text-[11px] text-[#A88462] uppercase tracking-wider mt-0.5 font-semibold">MongoDB Cart Simulation · TTL Enabled</p>
+        </div>
+        <button id="closeCartBtn" class="btn-secondary p-2 rounded-full" aria-label="Close cart">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+      <div class="border-t border-[var(--border-hairline)] pt-4 space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-[var(--ink-muted)]">Subtotal</span>
+          <span id="cartSubtotal" class="font-semibold">PKR 0</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-[var(--ink-muted)]">Delivery (COD)</span>
+          <span id="cartDelivery" class="font-semibold">PKR 0</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-bold border-t border-[var(--border-hairline)] pt-2">
+          <span>Total</span>
+          <span id="cartTotal" class="text-[#A88462]">PKR 0</span>
+        </div>
+        <form id="checkoutForm" class="space-y-2 pt-1">
+          <input id="shipName" required type="text" placeholder="Full Name" class="fusion-input w-full rounded-full px-4 py-2 text-sm" />
+          <input id="shipAddress" required type="text" placeholder="Shipping Address (City, Street)" class="fusion-input w-full rounded-full px-4 py-2 text-sm" />
+          <button type="submit" id="placeOrderBtn" class="btn-primary w-full py-3 rounded-full text-sm font-bold flex items-center justify-center gap-2">
+            Place COD Order <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== ORDER SUCCESS MODAL ==================== -->
+  <div id="orderSuccessModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#1A120E]/60 backdrop-blur-xs">
+    <div class="modal-enter fusion-card rounded-[30px] max-w-md w-full p-8 text-center shadow-2xl">
+      <div class="mx-auto w-20 h-20 rounded-full bg-[var(--bg-soft)] border border-[#A88462]/40 flex items-center justify-center mb-4">
+        <svg viewBox="0 0 52 52" class="w-16 h-16">
+          <circle class="checkmark-circle" cx="26" cy="26" r="24" fill="none" stroke="#A88462" stroke-width="3" />
+          <path class="checkmark-check" fill="none" stroke="#6B4A2E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M15 27l7 7 15-15" />
+        </svg>
+      </div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Order Confirmed</span>
+      <h3 class="font-serif-editorial text-3xl font-bold mt-1">Thank you for reading!</h3>
+      <p id="successOrderDetails" class="text-sm text-[var(--ink-sub)] mt-2 leading-relaxed"></p>
+      <div class="mt-4 p-3 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[11px] text-[#A88462] font-medium">
+        ✓ Stock locked &amp; reduced (Oracle PLACE_ORDER) · ✓ Bag cleared (MongoDB)
+      </div>
+      <button id="closeSuccessModalBtn" class="btn-primary w-full mt-6 py-3 rounded-full text-sm font-bold">View My Orders</button>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1A120E]/55 backdrop-blur-xs">
+    <div class="fusion-card modal-enter rounded-[28px] w-full max-w-md p-7 relative">
+      <button id="closeAuthModalBtn" class="absolute top-5 right-5 btn-secondary p-2 rounded-full" aria-label="Close auth modal">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="mb-5">
+        <span class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-bold">Welcome Back</span>
+        <h3 id="authTitle" class="font-serif-editorial text-2xl font-bold mt-1">Sign in to KitabNest</h3>
+      </div>
+      <div class="flex gap-2 p-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] mb-4">
+        <button id="tabLogin" class="pill-tab active flex-1 py-1.5 rounded-full text-xs font-semibold">Login</button>
+        <button id="tabRegister" class="pill-tab flex-1 py-1.5 rounded-full text-xs font-semibold">Register</button>
+      </div>
+      <form id="authForm" class="space-y-3">
+        <input id="authName" type="text" placeholder="Full Name" class="hidden fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+        <input id="authEmail" required type="email" placeholder="Email address" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+        <input id="authPassword" required type="password" placeholder="Password (min 6 chars)" minlength="6" class="fusion-input w-full rounded-full px-4 py-2.5 text-sm" />
+        <p id="registerRoleNote" class="hidden text-[11px] text-[var(--ink-muted)] px-2">
+          Public registration creates a <strong>Customer</strong> account. Admin accounts are seeded directly in the database.
+        </p>
+        <button type="submit" id="authSubmitBtn" class="btn-primary w-full py-2.5 rounded-full text-sm font-bold">Sign In</button>
+      </form>
+      <div id="adminSeedHint" class="mt-4 p-3 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[11px] text-[var(--ink-sub)] space-y-1">
+        <div class="font-bold text-[#A88462] uppercase tracking-wider text-[10px]">Seeded DB Admin (For Demo Login Only)</div>
+        <div>Email: <code>admin@kitabnest.pk</code> · Password: <code>admin123</code></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ==================== SAMPLE BOOK READER MODAL (LOOK INSIDE) ==================== -->
+  <div id="readerModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-3 sm:p-6 bg-[#1A120E]/75 backdrop-blur-sm">
+    <div id="readerShell" class="modal-enter rounded-[28px] w-full max-w-3xl h-[88vh] flex flex-col overflow-hidden border border-[#A88462]/40 shadow-2xl transition-colors duration-300" style="background:#F8F3EC; color:#1A120E;">
+      <!-- Reader Toolbar -->
+      <div class="px-5 py-3.5 border-b border-[#A88462]/25 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-[#A88462] font-bold">Look Inside · Sample Preview</div>
+          <div id="readerTitle" class="font-serif-editorial text-lg font-bold truncate">Book Title</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="readerFontDec" class="px-2.5 py-1 rounded-full text-xs font-bold border border-[#A88462]/40 hover:bg-[#A88462]/20" title="Smaller text">A-</button>
+          <button id="readerFontInc" class="px-2.5 py-1 rounded-full text-xs font-bold border border-[#A88462]/40 hover:bg-[#A88462]/20" title="Larger text">A+</button>
+          <button data-reader-theme="cream" class="w-6 h-6 rounded-full border border-[#6B4A2E]" style="background:#F8F3EC" title="Cream paper"></button>
+          <button data-reader-theme="sepia" class="w-6 h-6 rounded-full border border-[#6B4A2E]" style="background:#EFE2CE" title="Warm Sepia"></button>
+          <button data-reader-theme="night" class="w-6 h-6 rounded-full border border-[#A88462]" style="background:#1A120E" title="Night Mocha"></button>
+          <button id="closeReaderBtn" class="ml-1 p-1.5 rounded-full border border-[#A88462]/40 hover:bg-[#A88462]/20" aria-label="Close reader">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="h-1 w-full bg-[#A88462]/20 shrink-0">
+        <div id="readerProgress" class="h-full bg-[#6B4A2E] transition-all duration-300" style="width: 50%"></div>
+      </div>
+
+      <!-- Reader Body -->
+      <div class="flex-1 overflow-y-auto px-6 sm:px-12 py-8">
+        <div id="readerPageLabel" class="text-[11px] uppercase tracking-[0.22em] text-[#A88462] font-semibold mb-4 text-center">Sample Page 1 of 2</div>
+        <div id="readerBody" class="font-serif-editorial max-w-xl mx-auto leading-[1.9] space-y-5" style="font-size: 17px;"></div>
+      </div>
+
+      <!-- Reader Footer Controls -->
+      <div class="px-5 py-3.5 border-t border-[#A88462]/25 flex items-center justify-between gap-3 shrink-0">
+        <button id="readerPrevBtn" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#A88462]/40 hover:bg-[#A88462]/20 disabled:opacity-40">← Previous</button>
+        <span class="text-[11px] text-[#A88462] font-medium hidden sm:inline">Full book available in hardcover (COD)</span>
+        <div class="flex items-center gap-2">
+          <button id="readerBuyBtn" class="px-4 py-2 rounded-full text-xs font-bold bg-[#6B4A2E] text-[#FBF8F4] hover:bg-[#A88462] transition">Buy Hardcover</button>
+          <button id="readerNextBtn" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#A88462]/40 hover:bg-[#A88462]/20 disabled:opacity-40">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const initialBooks = [
+      { id: 101, title: "Pir-e-Kamil", author: "Umera Ahmed", category: "Urdu Classics", language: "Urdu", price: 1250, stock: 9, rating: 4.9, reviewCount: 2, pages: 512, year: 2004, publisher: "Ilm-o-Irfan", tags: ["spiritual", "classic", "urdu", "bestseller"], palette: ["#3A2418", "#A88462"], desc: "A deeply moving Urdu classic tracing the intertwined journeys of Imama and Salar toward faith, redemption, and inner peace.", reviews: [{ user: "Ayesha K.", rating: 5, comment: "Honestly changed my reading habits forever. Pure comfort read." }, { user: "Hamza R.", rating: 5, comment: "Late-night chai + Pir-e-Kamil is unmatched." }] },
+      { id: 102, title: "The Midnight Library", author: "Matt Haig", category: "Fiction", language: "English", price: 1450, stock: 6, rating: 4.6, reviewCount: 1, pages: 304, year: 2020, publisher: "Canongate", tags: ["cozy", "philosophy", "classic"], palette: ["#1A120E", "#6B4A2E"], desc: "Between life and death there is a library filled with infinite books, each offering a glimpse into another life Nora could have lived.", reviews: [{ user: "Zainab M.", rating: 5, comment: "Aesthetic, comforting, and hits right in the feels." }] },
+      { id: 103, title: "Atomic Habits", author: "James Clear", category: "Self-Growth", language: "English", price: 1600, stock: 14, rating: 4.8, reviewCount: 1, pages: 320, year: 2018, publisher: "Avery", tags: ["habits", "productivity", "must-read"], palette: ["#4A4A46", "#A88462"], desc: "Tiny changes, remarkable results. An easy-to-follow system for building habits that stick without burning out.", reviews: [{ user: "Bilal S.", rating: 5, comment: "Actually helped me fix my study schedule before finals." }] },
+      { id: 104, title: "Aab-e-Hayat", author: "Umera Ahmed", category: "Urdu Classics", language: "Urdu", price: 1550, stock: 4, rating: 4.8, reviewCount: 1, pages: 640, year: 2015, publisher: "Alif Books", tags: ["sequel", "urdu", "family"], palette: ["#6B4A2E", "#3A2418"], desc: "The beloved sequel to Pir-e-Kamil, following Salar and Imama through family, career, and spiritual growth.", reviews: [{ user: "Sana T.", rating: 5, comment: "Warm, thoughtful, and impossible to put down." }] },
+      { id: 105, title: "Dune", author: "Frank Herbert", category: "Sci-Fi", language: "English", price: 1850, stock: 2, rating: 4.7, reviewCount: 1, pages: 688, year: 1965, publisher: "Chilton Books", tags: ["desert", "epic", "sci-fi"], palette: ["#A88462", "#6B4A2E"], desc: "Set on the desert planet Arrakis, Dune weaves politics, ecology, and destiny into the greatest science fiction saga ever written.", reviews: [{ user: "Omar F.", rating: 5, comment: "World-building is insane. Mocha aesthetic matches Arrakis!" }] },
+      { id: 106, title: "Kulliyat-e-Iqbal", author: "Allama Iqbal", category: "Poetry", language: "Urdu", price: 1100, stock: 11, rating: 5.0, reviewCount: 1, pages: 480, year: 1935, publisher: "Ferozsons", tags: ["poetry", "shaheen", "urdu"], palette: ["#3A2418", "#6B4A2E"], desc: "Timeless Urdu poetry celebrating self-discovery (Khudi), courage, ambition, and spiritual awakening.", reviews: [{ user: "Abdul J.", rating: 5, comment: "Every shelf deserves a hardcover copy of Iqbal." }] },
+      { id: 107, title: "The Kite Runner", author: "Khaled Hosseini", category: "Fiction", language: "English", price: 1350, stock: 7, rating: 4.8, reviewCount: 1, pages: 371, year: 2003, publisher: "Riverhead", tags: ["emotional", "friendship", "bestseller"], palette: ["#6B4A2E", "#4A4A46"], desc: "An unforgettable story of friendship, betrayal, and redemption stretching from 1970s Kabul to modern-day California.", reviews: [{ user: "Hira N.", rating: 5, comment: "Keep tissues nearby. Easily top 3 books of all time." }] },
+      { id: 108, title: "Sapiens", author: "Yuval Noah Harari", category: "History", language: "English", price: 1750, stock: 3, rating: 4.5, reviewCount: 1, pages: 464, year: 2011, publisher: "Harper", tags: ["history", "big-ideas", "non-fiction"], palette: ["#4A4A46", "#1A120E"], desc: "A bold, gripping tour through how Homo sapiens went from an ordinary species to the architects of modern civilization.", reviews: [{ user: "Ammar B.", rating: 4, comment: "Super thought-provoking chapters on money and myths." }] }
+    ];
+
+    const state = {
+      books: [...initialBooks],
+      activeView: "discover",
+      activeShelfTab: "Want to Read",
+      myNest: { 101: "Reading", 103: "Want to Read" },
+      cart: [],
+      orders: [{ id: "ORD-24091", customer: "Abdul Jalil", address: "Shadman Town, Rawalpindi", items: [{ title: "Pir-e-Kamil", qty: 1, price: 1250 }], total: 1400, status: "SHIPPED", date: "2026-12-03" }],
+      user: null,
+      authMode: "login",
+      searchQuery: "",
+      filterCategory: "ALL",
+      filterLanguage: "ALL",
+      sortBy: "popular",
+      darkMode: false
+    };
+
+    try {
+      const saved = localStorage.getItem("kitabnest_fusion_v1");
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (p.myNest) state.myNest = p.myNest;
+        if (p.cart) state.cart = p.cart;
+        if (p.orders) state.orders = p.orders;
+        if (typeof p.darkMode === "boolean") state.darkMode = p.darkMode;
+      }
+    } catch (_) {}
+
+    function persistState() {
+      try {
+        localStorage.setItem("kitabnest_fusion_v1", JSON.stringify({
+          myNest: state.myNest, cart: state.cart, orders: state.orders, darkMode: state.darkMode
+        }));
+      } catch (_) {}
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark-mode", state.darkMode);
+      const icon = document.getElementById("themeIcon");
+      if (icon) icon.setAttribute("data-lucide", state.darkMode ? "sun" : "moon");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function formatPKR(n) { return `PKR ${Number(n || 0).toLocaleString("en-PK")}`; }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function showToast(msg, icon = "sparkles") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1A120E] text-[#F3EAE0] text-xs font-medium shadow-xl border border-[#A88462]/45 animate-fade-up";
+      el.innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-[#A88462]"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.3s"; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function pulseElement(el) {
+      if (!el) return;
+      el.classList.remove("animate-pop");
+      void el.offsetWidth;
+      el.classList.add("animate-pop");
+    }
+
+    function animateFlyToCart(sourceEl) {
+      const cartBtn = document.getElementById("openCartBtn");
+      if (!sourceEl || !cartBtn) return pulseElement(document.getElementById("cartCountBadge"));
+      const src = sourceEl.getBoundingClientRect();
+      const dst = cartBtn.getBoundingClientRect();
+      const dot = document.createElement("div");
+      dot.className = "flying-bag-dot";
+      dot.textContent = "+1";
+      dot.style.left = `${src.left + src.width / 2 - 12}px`;
+      dot.style.top = `${src.top + src.height / 2 - 12}px`;
+      document.body.appendChild(dot);
+      requestAnimationFrame(() => {
+        const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+        const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+        dot.style.transform = `translate(${dx}px, ${dy}px) scale(0.45)`;
+        dot.style.opacity = "0.25";
+      });
+      setTimeout(() => { dot.remove(); pulseElement(document.getElementById("cartCountBadge")); }, 620);
+    }
+
+    function renderBookCover(book, sizeClass = "h-52") {
+      const [c1, c2] = book.palette || ["#3A2418", "#A88462"];
+      return `
+        <div class="book-cover ${sizeClass} w-full p-4 flex flex-col justify-between text-left"
+             style="background: linear-gradient(145deg, ${c1} 0%, ${c2} 100%);">
+          <div class="book-spine"></div>
+          <div class="pl-2 flex items-center justify-between">
+            <span class="text-[9px] uppercase tracking-[0.2em] px-2 py-0.5 rounded-full bg-white/20 text-[#FBF8F4] backdrop-blur-sm">${escapeHtml(book.language)}</span>
+            <span class="text-[10px] font-semibold text-[#FBF8F4]">★ ${book.rating.toFixed(1)}</span>
+          </div>
+          <div class="pl-2">
+            <div class="font-serif-editorial text-lg leading-tight font-bold text-white drop-shadow-sm line-clamp-2">${escapeHtml(book.title)}</div>
+            <div class="text-[11px] text-white/85 mt-1 font-medium">${escapeHtml(book.author)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBookCard(book) {
+      const shelf = state.myNest[book.id];
+      return `
+        <article class="fusion-card rounded-[24px] p-3.5 flex flex-col gap-3 cursor-pointer" data-open-book="${book.id}">
+          ${renderBookCover(book)}
+          <div class="flex flex-col flex-1 px-1">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[#A88462] font-semibold">
+              <span>${escapeHtml(book.category)}</span>
+              <span class="${book.stock <= 3 ? 'text-amber-600' : 'text-[var(--ink-muted)]'}">${book.stock} left</span>
+            </div>
+            <h3 class="font-serif-editorial text-lg font-bold mt-0.5 line-clamp-1">${escapeHtml(book.title)}</h3>
+            <p class="text-xs text-[var(--ink-muted)] line-clamp-1">${escapeHtml(book.author)}</p>
+            <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold">${formatPKR(book.price)}</span>
+              <div class="flex items-center gap-1.5">
+                <button data-quick-shelf="${book.id}" title="${shelf ? `Saved in ${shelf}` : 'Save to My Nest'}"
+                  class="p-2 rounded-full border ${shelf ? 'bg-[#1A120E] text-[#D5C4AE] border-[#1A120E]' : 'border-[var(--border-hairline)] text-[#A88462] hover:bg-[var(--bg-soft)]'} transition">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                </button>
+                <button data-add-cart="${book.id}" class="btn-primary px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Bag
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    
+    // ===================== REAL RBAC (ROLE-BASED ACCESS CONTROL) =====================
+    // Seeded database accounts (Admin is NEVER created via public registration)
+    const seededUsers = [
+      { name: "KitabNest Admin", email: "admin@kitabnest.pk", password: "admin123", role: "ADMIN" }
+    ];
+
+    function applyRoleUI() {
+      const role = state.user ? state.user.role : "GUEST";
+      // Toggle navbar items cleanly per role
+      document.querySelectorAll(".role-public").forEach(el => el.classList.toggle("hidden", role === "ADMIN"));
+      document.querySelectorAll(".role-customer").forEach(el => el.classList.toggle("hidden", role !== "CUSTOMER"));
+      document.querySelectorAll(".role-admin").forEach(el => el.classList.toggle("hidden", role !== "ADMIN"));
+
+      // Hide Bag button for Admin (Admin manages orders, doesn't shop)
+      document.getElementById("openCartBtn").classList.toggle("hidden", role === "ADMIN");
+
+      // Show Sign In vs User Name + Logout
+      const authBtn = document.getElementById("openAuthBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (state.user) {
+        document.getElementById("authBtnLabel").textContent = role === "ADMIN" ? "Admin" : state.user.name;
+        authBtn.disabled = true;
+        authBtn.classList.add("opacity-90", "cursor-default");
+        logoutBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("authBtnLabel").textContent = "Sign In";
+        authBtn.disabled = false;
+        authBtn.classList.remove("opacity-90", "cursor-default");
+        logoutBtn.classList.add("hidden");
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateCounters() {
+      const nestCount = Object.keys(state.myNest).length;
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("nestCountBadge").textContent = nestCount;
+      document.getElementById("cartCountBadge").textContent = cartCount;
+      document.getElementById("statTotalBooks").textContent = state.books.length;
+      document.getElementById("statShelfCount").textContent = nestCount;
+    }
+
+    function renderMoodPills() {
+      const categories = ["All", ...new Set(state.books.map(b => b.category))];
+      document.getElementById("heroMoodPills").innerHTML = categories.map(cat => `
+        <button data-mood="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--ink-main)] font-medium hover:bg-[#1A120E] hover:text-[#F8F3EC] hover:border-[#1A120E] transition">
+          ${cat === "All" ? "✦ All Moods" : escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      const select = document.getElementById("filterCategory");
+      const current = select.value;
+      select.innerHTML = `<option value="ALL">All Genres</option>` + categories.slice(1).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      select.value = current || "ALL";
+    }
+
+    function renderSpotlight() {
+      const book = state.books[0];
+      document.getElementById("spotlightBookCard").innerHTML = `
+        <div class="w-40 mb-3.5 cursor-pointer" data-open-book="${book.id}">
+          ${renderBookCover(book, "h-52")}
+        </div>
+        <h3 class="font-serif-editorial text-xl font-bold text-[#F3EAE0]">${escapeHtml(book.title)}</h3>
+        <p class="text-xs text-[#A88462] mt-0.5">${escapeHtml(book.author)} · ${escapeHtml(book.language)}</p>
+        <p class="text-xs text-[#D5C4AE]/75 mt-2 line-clamp-2 max-w-[260px]">${escapeHtml(book.desc)}</p>
+        <div class="mt-2.5 text-base font-bold text-[#F3EAE0]">${formatPKR(book.price)}</div>
+      `;
+      document.getElementById("spotlightViewBtn").onclick = () => openBookModal(book.id);
+      document.getElementById("spotlightCartBtn").onclick = (e) => addToCart(book.id, e.currentTarget);
+    }
+
+    function renderFeatured() {
+      document.getElementById("featuredBooksGrid").innerHTML = state.books.slice(0, 4).map(renderBookCard).join("");
+    }
+
+    function renderBrowse() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.books.filter(b => {
+        if (b.isActive === false) return false;
+        const matchQ = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q) || b.tags.some(t => t.toLowerCase().includes(q));
+        const matchCat = state.filterCategory === "ALL" || b.category === state.filterCategory;
+        const matchLang = state.filterLanguage === "ALL" || b.language === state.filterLanguage;
+        return matchQ && matchCat && matchLang;
+      });
+      if (state.sortBy === "rating") list.sort((a, b) => b.rating - a.rating);
+      if (state.sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (state.sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
+
+      document.getElementById("browseResultCount").textContent = `Showing ${list.length} book${list.length === 1 ? "" : "s"}`;
+      const grid = document.getElementById("browseBooksGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full fusion-surface rounded-3xl p-10 text-center"><p class="font-serif-editorial text-xl">No books matched that vibe.</p><p class="text-sm text-[var(--ink-muted)] mt-1">Try clearing filters or searching another author.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map(renderBookCard).join("");
+    }
+
+    function renderMyNest() {
+      document.querySelectorAll(".shelf-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.shelf === state.activeShelfTab));
+      const books = state.books.filter(b => state.myNest[b.id] === state.activeShelfTab);
+      const grid = document.getElementById("myNestGrid");
+      if (!books.length) {
+        grid.innerHTML = `<div class="col-span-full fusion-surface rounded-3xl p-10 text-center"><p class="font-serif-editorial text-xl">Your "${escapeHtml(state.activeShelfTab)}" shelf is empty.</p><p class="text-sm text-[var(--ink-muted)] mt-1">Tap the bookmark icon on any book to save it here.</p></div>`;
+        return;
+      }
+      grid.innerHTML = books.map(b => `
+        <div class="fusion-card rounded-3xl p-4 flex gap-4 items-center">
+          <div class="w-24 shrink-0 cursor-pointer" data-open-book="${b.id}">${renderBookCover(b, "h-32")}</div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-serif-editorial text-lg font-bold truncate">${escapeHtml(b.title)}</h3>
+            <p class="text-xs text-[#A88462] font-medium">${escapeHtml(b.author)}</p>
+            <div class="mt-3 flex flex-col gap-1.5">
+              <select data-move-shelf="${b.id}" class="fusion-input rounded-full px-3 py-1.5 text-xs">
+                <option value="Want to Read" ${state.myNest[b.id] === "Want to Read" ? "selected" : ""}>Want to Read</option>
+                <option value="Reading" ${state.myNest[b.id] === "Reading" ? "selected" : ""}>Reading</option>
+                <option value="Finished" ${state.myNest[b.id] === "Finished" ? "selected" : ""}>Finished</option>
+              </select>
+              <button data-remove-shelf="${b.id}" class="text-left text-[11px] text-[var(--ink-muted)] hover:text-rose-500 px-1 transition">Remove from Nest</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "DELIVERED") return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
+      if (status === "SHIPPED") return "bg-amber-500/15 text-amber-700 border-amber-500/30";
+      if (status === "CONFIRMED") return "bg-[#6B4A2E]/20 text-[#A88462] border-[#A88462]/40";
+      return "bg-[var(--bg-soft)] text-[var(--ink-sub)] border-[var(--border-hairline)]";
+    }
+
+    function renderOrders() {
+      const el = document.getElementById("ordersList");
+      if (!state.orders.length) { el.innerHTML = `<div class="fusion-surface rounded-3xl p-10 text-center text-[var(--ink-muted)]">No orders placed yet.</div>`; return; }
+      el.innerHTML = state.orders.map(o => `
+        <div class="fusion-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-serif-editorial text-lg font-bold">${escapeHtml(o.id)}</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${statusBadgeClass(o.status)} font-semibold">${escapeHtml(o.status)}</span>
+              <span class="text-xs text-[var(--ink-muted)]">${escapeHtml(o.date)}</span>
+            </div>
+            <p class="text-xs text-[var(--ink-sub)] mt-1.5">${o.items.map(i => `${i.qty}× ${escapeHtml(i.title)}`).join(", ")}</p>
+            <p class="text-xs text-[#A88462] mt-0.5 font-medium">Ship to: ${escapeHtml(o.address)} (COD)</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs text-[var(--ink-muted)]">Total Paid</div>
+            <div class="text-lg font-bold">${formatPKR(o.total)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      const lowStock = state.books.filter(b => b.stock <= 3).length;
+      const revenue = state.orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById("adminKpis").innerHTML = `
+        <div class="fusion-surface rounded-2xl p-5"><div class="text-xs text-[#A88462] uppercase tracking-wider font-bold">Total Books</div><div class="text-3xl font-bold mt-1">${state.books.length}</div></div>
+        <div class="fusion-surface rounded-2xl p-5"><div class="text-xs text-[#A88462] uppercase tracking-wider font-bold">Low Stock Alerts (≤ 3)</div><div class="text-3xl font-bold ${lowStock ? 'text-amber-600' : ''} mt-1">${lowStock}</div></div>
+        <div class="fusion-surface rounded-2xl p-5"><div class="text-xs text-[#A88462] uppercase tracking-wider font-bold">Orders Revenue</div><div class="text-3xl font-bold mt-1">${formatPKR(revenue)}</div></div>
+      `;
+      document.getElementById("adminOrdersTbody").innerHTML = state.orders.map(o => `
+        <tr>
+          <td class="py-3 font-semibold">${escapeHtml(o.id)}</td>
+          <td class="py-3 text-[var(--ink-sub)]">${escapeHtml(o.customer)}</td>
+          <td class="py-3 text-[var(--ink-muted)]">${o.items.map(i => `${i.qty}× ${escapeHtml(i.title)}`).join(", ")}</td>
+          <td class="py-3 font-semibold">${formatPKR(o.total)}</td>
+          <td class="py-3"><select data-order-status="${escapeHtml(o.id)}" class="fusion-input rounded-full px-3 py-1 text-xs">${["PENDING","CONFIRMED","SHIPPED","DELIVERED","CANCELLED"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      if (!state.cart.length) {
+        container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-12 text-[var(--ink-muted)]"><i data-lucide="shopping-bag" class="w-10 h-10 text-[#A88462] mb-3"></i><p class="font-serif-editorial text-lg text-[var(--ink-main)]">Your bag is empty</p><p class="text-xs mt-1">Add a book to test the animations.</p></div>`;
+      } else {
+        container.innerHTML = state.cart.map(item => `
+          <div class="fusion-surface rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-12 shrink-0">${renderBookCover(item, "h-16")}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-serif-editorial text-sm font-bold truncate">${escapeHtml(item.title)}</div>
+              <div class="text-xs text-[#A88462] font-medium">${formatPKR(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-cart-dec="${item.id}" class="w-6 h-6 rounded-full bg-[var(--bg-soft)] font-bold flex items-center justify-center text-xs">-</button>
+              <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+              <button data-cart-inc="${item.id}" class="w-6 h-6 rounded-full bg-[var(--bg-soft)] font-bold flex items-center justify-center text-xs">+</button>
+            </div>
+            <button data-cart-rm="${item.id}" class="text-[var(--ink-muted)] hover:text-rose-500 p-1" aria-label="Remove item"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        `).join("");
+      }
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = state.cart.length ? 150 : 0;
+      document.getElementById("cartSubtotal").textContent = formatPKR(subtotal);
+      document.getElementById("cartDelivery").textContent = formatPKR(delivery);
+      document.getElementById("cartTotal").textContent = formatPKR(subtotal + delivery);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    
+    
+    function renderHomeReviews() {
+      const grid = document.getElementById("homeReviewsGrid");
+      if (!grid) return;
+      const collected = [];
+      state.books.forEach(b => {
+        b.reviews.forEach(r => collected.push({ ...r, bookId: b.id, bookTitle: b.title, category: b.category }));
+      });
+      const shown = collected.slice(0, 3);
+      grid.innerHTML = shown.map(r => `
+        <article class="fusion-card rounded-[26px] p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[#A88462] text-sm tracking-wider">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+              <span class="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold">Verified Reader</span>
+            </div>
+            <p class="font-serif-editorial italic text-base leading-relaxed text-[var(--ink-main)]">&ldquo;${escapeHtml(r.comment)}&rdquo;</p>
+          </div>
+          <div class="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#3A2418] text-[#F3EAE0] text-xs font-bold flex items-center justify-center">${escapeHtml((r.user || "R")[0].toUpperCase())}</span>
+              <span class="text-xs font-semibold">${escapeHtml(r.user)}</span>
+            </div>
+            <button data-open-book="${r.bookId}" class="text-[11px] font-semibold text-[#A88462] hover:underline truncate max-w-[130px]">${escapeHtml(r.bookTitle)}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCategoriesHub() {
+      const grid = document.getElementById("categoriesHubGrid");
+      if (!grid) return;
+      const cats = [...new Set(state.books.map(b => b.category))];
+      const icons = { "Urdu Classics": "feather", "Fiction": "book-open", "Self-Growth": "sparkles", "Sci-Fi": "orbit", "History": "landmark", "Poetry": "scroll-text" };
+      grid.innerHTML = cats.map(cat => {
+        const items = state.books.filter(b => b.category === cat && b.isActive !== false);
+        const avg = items.length ? (items.reduce((s, x) => s + x.rating, 0) / items.length).toFixed(1) : "—";
+        return `
+          <button data-mood="${escapeHtml(cat)}" class="fusion-card rounded-[26px] p-6 text-left flex flex-col gap-3 group">
+            <div class="w-12 h-12 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] flex items-center justify-center text-[#A88462] group-hover:scale-105 transition">
+              <i data-lucide="${icons[cat] || 'library'}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif-editorial text-2xl font-bold">${escapeHtml(cat)}</h3>
+              <p class="text-xs text-[var(--ink-muted)] mt-1">${items.length} book${items.length === 1 ? '' : 's'} · Avg ★ ${avg}</p>
+            </div>
+            <span class="text-xs font-semibold text-[#A88462] mt-auto flex items-center gap-1">Explore genre <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderProfile() {
+      if (!state.user || state.user.role !== "CUSTOMER") return;
+      const nameEl = document.getElementById("profileDisplayName");
+      if (!nameEl) return;
+      nameEl.textContent = state.user.name;
+      document.getElementById("profileDisplayEmail").textContent = state.user.email;
+      document.getElementById("profileAvatar").textContent = (state.user.name || "R")[0].toUpperCase();
+      document.getElementById("profName").value = state.user.name || "";
+      document.getElementById("profPhone").value = state.user.phone || "";
+      document.getElementById("profAddress").value = state.user.address || "";
+      document.getElementById("profileStatsRow").innerHTML = `
+        <div class="px-4 py-2.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-center"><div class="text-lg font-bold">${Object.keys(state.myNest).length}</div><div class="text-[10px] text-[var(--ink-muted)] uppercase">My Nest</div></div>
+        <div class="px-4 py-2.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-center"><div class="text-lg font-bold">${state.orders.length}</div><div class="text-[10px] text-[var(--ink-muted)] uppercase">Orders</div></div>
+      `;
+    }
+
+    function renderAdminInventory() {
+      const tbody = document.getElementById("adminBooksTbody");
+      if (!tbody) return;
+      tbody.innerHTML = state.books.map(b => {
+        const active = b.isActive !== false;
+        return `
+          <tr class="${active ? '' : 'opacity-50'}">
+            <td class="py-3 font-semibold">${escapeHtml(b.title)}</td>
+            <td class="py-3 text-[var(--ink-sub)]">${escapeHtml(b.category)}</td>
+            <td class="py-3">${formatPKR(b.price)}</td>
+            <td class="py-3 font-semibold ${b.stock <= 3 ? 'text-amber-600' : ''}">${b.stock}</td>
+            <td class="py-3"><span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${active ? 'bg-emerald-500/15 text-emerald-700' : 'bg-stone-400/20 text-[var(--ink-muted)]'}">${active ? 'ACTIVE' : 'ARCHIVED'}</span></td>
+            <td class="py-3 text-right">
+              <button data-toggle-active="${b.id}" class="text-xs px-3 py-1 rounded-full border border-[var(--border-hairline)] hover:bg-[var(--bg-soft)] font-semibold transition">${active ? 'Archive' : 'Restore'}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      applyTheme();
+      applyRoleUI();
+      updateCounters();
+      renderMoodPills();
+      renderSpotlight();
+      renderFeatured();
+      renderHomeReviews();
+      renderBrowse();
+      renderMyNest();
+      renderOrders();
+      renderAdmin();
+      renderAdminInventory();
+      renderCategoriesHub();
+      renderProfile();
+      renderCart();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchView(view) {
+      const role = state.user ? state.user.role : "GUEST";
+      if ((view === "mynest" || view === "orders" || view === "profile") && role !== "CUSTOMER") {
+        if (role === "ADMIN") {
+          showToast("Customer pages are hidden in Admin mode.", "shield");
+          return;
+        }
+        showToast("Please sign in as a Reader to access this page.", "lock");
+        document.getElementById("authModal").classList.remove("hidden");
+        document.getElementById("authModal").classList.add("flex");
+        return;
+      }
+      if (view === "admin" && role !== "ADMIN") {
+        showToast("Admin Studio is restricted. Login with seeded Admin credentials.", "shield-alert");
+        document.getElementById("authModal").classList.remove("hidden");
+        document.getElementById("authModal").classList.add("flex");
+        return;
+      }
+      state.activeView = view;
+      document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`view-${view}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
+      document.getElementById("mobileNav").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+
+    function addToCart(bookId, sourceEl = null) {
+      const book = state.books.find(b => b.id === Number(bookId));
+      if (!book) return;
+      if (book.stock <= 0) return showToast("Sorry, out of stock!", "alert-circle");
+      const existing = state.cart.find(i => i.id === book.id);
+      if (existing) {
+        if (existing.qty >= book.stock) return showToast("Max available stock reached.", "info");
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: book.id, title: book.title, author: book.author, language: book.language, rating: book.rating, price: book.price, palette: book.palette, qty: 1 });
+      }
+      persistState();
+      animateFlyToCart(sourceEl);
+      renderAll();
+      showToast(`Added "${book.title}" to your bag`, "shopping-bag");
+    }
+
+    function toggleQuickShelf(bookId, btnEl = null) {
+      const id = Number(bookId);
+      const book = state.books.find(b => b.id === id);
+      if (!book) return;
+      if (state.myNest[id]) {
+        delete state.myNest[id];
+        showToast(`Removed "${book.title}" from My Nest`, "bookmark");
+      } else {
+        state.myNest[id] = "Want to Read";
+        showToast(`Saved "${book.title}" to Want to Read`, "bookmark-check");
+      }
+      persistState();
+      pulseElement(document.getElementById("nestCountBadge"));
+      if (btnEl) pulseElement(btnEl);
+      renderAll();
+    }
+
+    function openBookModal(bookId) {
+      const book = state.books.find(b => b.id === Number(bookId));
+      if (!book) return;
+      const shelfVal = state.myNest[book.id] || "";
+      const modal = document.getElementById("bookModal");
+      document.getElementById("bookModalContent").innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-4">${renderBookCover(book, "h-72")}</div>
+          <div class="md:col-span-8 space-y-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] font-semibold">${escapeHtml(book.category)}</span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] text-[var(--ink-sub)]">${escapeHtml(book.language)} · ${book.pages} pages</span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] text-[#A88462] font-semibold">★ ${book.rating.toFixed(1)} (${book.reviewCount})</span>
+              </div>
+              <h2 class="font-serif-editorial text-3xl font-bold">${escapeHtml(book.title)}</h2>
+              <p class="text-sm text-[#A88462] font-medium mt-0.5">by ${escapeHtml(book.author)} · ${escapeHtml(book.publisher)} (${book.year})</p>
+            </div>
+            <p class="text-sm text-[var(--ink-sub)] leading-relaxed">${escapeHtml(book.desc)}</p>
+            <div class="flex flex-wrap gap-1.5">${book.tags.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] border border-[var(--border-hairline)] text-[var(--ink-muted)]">#${escapeHtml(t)}</span>`).join("")}</div>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <div class="text-2xl font-bold mr-2">${formatPKR(book.price)}</div>
+              <button id="modalAddCart" class="btn-primary px-5 py-2.5 rounded-full text-sm font-semibold">Add to Bag</button>
+              <button id="modalReadSample" class="btn-secondary px-4 py-2.5 rounded-full text-sm font-semibold flex items-center gap-1.5"><i data-lucide="book-open-text" class="w-4 h-4 text-[#A88462]"></i> Read Sample</button>
+              <select id="modalShelfSelect" class="fusion-input rounded-full px-4 py-2.5 text-sm">
+                <option value="">Save to My Nest...</option>
+                <option value="Want to Read" ${shelfVal === "Want to Read" ? "selected" : ""}>Want to Read</option>
+                <option value="Reading" ${shelfVal === "Reading" ? "selected" : ""}>Reading</option>
+                <option value="Finished" ${shelfVal === "Finished" ? "selected" : ""}>Finished</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-[var(--border-hairline)] space-y-4">
+          <h3 class="font-serif-editorial text-xl font-bold">Reader Reviews</h3>
+          <form id="reviewForm" class="bg-[var(--bg-soft)] border border-[var(--border-hairline)] rounded-2xl p-4">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <select id="reviewRating" class="fusion-input rounded-full px-4 py-2 text-xs sm:w-36">
+                <option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option>
+              </select>
+              <input id="reviewText" required type="text" placeholder="Drop your honest take on this book..." class="fusion-input flex-1 rounded-full px-4 py-2 text-xs" />
+              <button type="submit" class="btn-primary px-4 py-2 rounded-full text-xs font-semibold">Post</button>
+            </div>
+          </form>
+          <div class="space-y-2.5">
+            ${book.reviews.map(r => `
+              <div class="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-hairline)]">
+                <div class="flex items-center justify-between text-xs mb-1"><span class="font-semibold">${escapeHtml(r.user)}</span><span class="text-[#A88462]">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span></div>
+                <p class="text-xs text-[var(--ink-sub)]">${escapeHtml(r.comment)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      document.getElementById("modalAddCart").onclick = (e) => addToCart(book.id, e.currentTarget);
+      document.getElementById("modalReadSample").onclick = () => openSampleReader(book.id);
+      document.getElementById("modalShelfSelect").onchange = (e) => {
+        if (e.target.value) { state.myNest[book.id] = e.target.value; showToast(`Saved to "${e.target.value}"`, "bookmark-check"); }
+        else { delete state.myNest[book.id]; showToast("Removed from My Nest", "bookmark"); }
+        persistState(); pulseElement(document.getElementById("nestCountBadge")); renderAll();
+      };
+      document.getElementById("reviewForm").onsubmit = (e) => {
+        e.preventDefault();
+        const rating = Number(document.getElementById("reviewRating").value);
+        const comment = document.getElementById("reviewText").value.trim();
+        if (!comment) return;
+        book.reviews.unshift({ user: state.user ? state.user.name : "Guest Reader", rating, comment });
+        book.reviewCount = book.reviews.length;
+        book.rating = book.reviews.reduce((s, r) => s + r.rating, 0) / book.reviews.length;
+        showToast("Review posted! Avg rating updated.", "star");
+        renderAll(); openBookModal(book.id);
+      };
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Events
+    document.getElementById("themeToggleBtn").onclick = () => {
+      state.darkMode = !state.darkMode;
+      persistState();
+      applyTheme();
+      showToast(state.darkMode ? "Late-Night Mocha mode on" : "Warm Cream Fusion mode on", state.darkMode ? "moon" : "sun");
+    };
+
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) return switchView(navBtn.dataset.nav);
+      const moodBtn = e.target.closest("[data-mood]");
+      if (moodBtn) {
+        state.filterCategory = moodBtn.dataset.mood === "All" ? "ALL" : moodBtn.dataset.mood;
+        document.getElementById("filterCategory").value = state.filterCategory;
+        return switchView("browse");
+      }
+      const shelfTab = e.target.closest(".shelf-tab");
+      if (shelfTab) { state.activeShelfTab = shelfTab.dataset.shelf; return renderMyNest(); }
+      const addCartBtn = e.target.closest("[data-add-cart]");
+      if (addCartBtn) { e.stopPropagation(); return addToCart(addCartBtn.dataset.addCart, addCartBtn); }
+      const quickShelfBtn = e.target.closest("[data-quick-shelf]");
+      if (quickShelfBtn) { e.stopPropagation(); return toggleQuickShelf(quickShelfBtn.dataset.quickShelf, quickShelfBtn); }
+      const rmShelf = e.target.closest("[data-remove-shelf]");
+      if (rmShelf) { delete state.myNest[Number(rmShelf.dataset.removeShelf)]; persistState(); renderAll(); return showToast("Removed from My Nest", "bookmark"); }
+      const openBook = e.target.closest("[data-open-book]");
+      if (openBook) return openBookModal(openBook.dataset.openBook);
+      const inc = e.target.closest("[data-cart-inc]");
+      if (inc) { const item = state.cart.find(i => i.id === Number(inc.dataset.cartInc)); const b = state.books.find(x => x.id === item.id); if (item && b && item.qty < b.stock) item.qty += 1; persistState(); return renderAll(); }
+      const dec = e.target.closest("[data-cart-dec]");
+      if (dec) { const item = state.cart.find(i => i.id === Number(dec.dataset.cartDec)); if (item) { item.qty -= 1; if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== item.id); } persistState(); return renderAll(); }
+      const rm = e.target.closest("[data-cart-rm]");
+      if (rm) { state.cart = state.cart.filter(i => i.id !== Number(rm.dataset.cartRm)); persistState(); return renderAll(); }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.matches("[data-move-shelf]")) { state.myNest[Number(e.target.dataset.moveShelf)] = e.target.value; persistState(); renderAll(); showToast(`Moved to "${e.target.value}"`, "bookmark-check"); }
+      if (e.target.matches("[data-order-status]")) { const o = state.orders.find(x => x.id === e.target.dataset.orderStatus); if (o) { o.status = e.target.value; persistState(); renderAll(); showToast(`Order ${o.id} → ${o.status}`, "check-circle-2"); } }
+    });
+
+    document.getElementById("brandBtn").onclick = () => switchView("discover");
+    document.getElementById("seeAllBooksBtn").onclick = () => switchView("browse");
+    document.getElementById("mobileMenuBtn").onclick = () => document.getElementById("mobileNav").classList.toggle("hidden");
+    document.getElementById("heroSearchBtn").onclick = () => { state.searchQuery = document.getElementById("heroSearchInput").value; document.getElementById("browseSearchInput").value = state.searchQuery; switchView("browse"); };
+    document.getElementById("heroSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("heroSearchBtn").click(); });
+    document.getElementById("browseSearchInput").oninput = (e) => { state.searchQuery = e.target.value; renderBrowse(); };
+    document.getElementById("filterCategory").onchange = (e) => { state.filterCategory = e.target.value; renderBrowse(); };
+    document.getElementById("filterLanguage").onchange = (e) => { state.filterLanguage = e.target.value; renderBrowse(); };
+    document.getElementById("sortBooks").onchange = (e) => { state.sortBy = e.target.value; renderBrowse(); };
+    document.getElementById("closeBookModalBtn").onclick = () => { document.getElementById("bookModal").classList.add("hidden"); document.getElementById("bookModal").classList.remove("flex"); };
+    document.getElementById("openCartBtn").onclick = () => document.getElementById("cartDrawer").classList.remove("hidden");
+    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartDrawer").classList.add("hidden");
+    document.getElementById("cartBackdrop").onclick = () => document.getElementById("cartDrawer").classList.add("hidden");
+
+    document.getElementById("checkoutForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!state.cart.length) return showToast("Add at least 1 book first!", "alert-circle");
+      const name = document.getElementById("shipName").value.trim();
+      const address = document.getElementById("shipAddress").value.trim();
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0) + 150;
+      const itemCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      state.cart.forEach(item => { const b = state.books.find(x => x.id === item.id); if (b) b.stock = Math.max(0, b.stock - item.qty); });
+      const orderId = `ORD-${Math.floor(10000 + Math.random() * 89999)}`;
+      state.orders.unshift({ id: orderId, customer: name, address, items: state.cart.map(i => ({ title: i.title, qty: i.qty, price: i.price })), total, status: "PENDING", date: new Date().toISOString().slice(0, 10) });
+      state.cart = [];
+      persistState();
+      document.getElementById("checkoutForm").reset();
+      document.getElementById("cartDrawer").classList.add("hidden");
+      renderAll();
+
+      document.getElementById("successOrderDetails").innerHTML = `Your order <strong>${escapeHtml(orderId)}</strong> (${itemCount} book${itemCount > 1 ? 's' : ''}, <strong>${formatPKR(total)}</strong> COD) has been placed for <strong>${escapeHtml(name)}</strong>.`;
+      const m = document.getElementById("orderSuccessModal");
+      const svg = m.querySelector("svg");
+      svg.parentNode.replaceChild(svg.cloneNode(true), svg);
+      m.classList.remove("hidden"); m.classList.add("flex");
+
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 80, spread: 72, origin: { y: 0.55 }, colors: ["#1A120E", "#6B4A2E", "#A88462", "#D5C4AE", "#F8F3EC"] });
+      }
+    };
+
+    document.getElementById("closeSuccessModalBtn").onclick = () => {
+      document.getElementById("orderSuccessModal").classList.add("hidden");
+      document.getElementById("orderSuccessModal").classList.remove("flex");
+      switchView("orders");
+    };
+
+    const authModal = document.getElementById("authModal");
+    document.getElementById("openAuthBtn").onclick = () => { authModal.classList.remove("hidden"); authModal.classList.add("flex"); };
+    document.getElementById("closeAuthModalBtn").onclick = () => { authModal.classList.add("hidden"); authModal.classList.remove("flex"); };
+    document.getElementById("tabLogin").onclick = () => {
+      state.authMode = "login";
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabRegister").classList.remove("active");
+      document.getElementById("authName").classList.add("hidden");
+      document.getElementById("registerRoleNote").classList.add("hidden");
+      document.getElementById("adminSeedHint").classList.remove("hidden");
+      document.getElementById("authSubmitBtn").textContent = "Sign In";
+      document.getElementById("authTitle").textContent = "Sign in to KitabNest";
+    };
+    document.getElementById("tabRegister").onclick = () => {
+      state.authMode = "register";
+      document.getElementById("tabRegister").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("authName").classList.remove("hidden");
+      document.getElementById("registerRoleNote").classList.remove("hidden");
+      document.getElementById("adminSeedHint").classList.add("hidden");
+      document.getElementById("authSubmitBtn").textContent = "Create Customer Account";
+      document.getElementById("authTitle").textContent = "Create Reader Account";
+    };
+    document.getElementById("authForm").onsubmit = (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const nameInput = document.getElementById("authName").value.trim();
+
+      if (state.authMode === "register") {
+        // Public registration ALWAYS assigns CUSTOMER role — never ADMIN!
+        if (email === "admin@kitabnest.pk") {
+          showToast("This email is reserved. Please use another email.", "alert-circle");
+          return;
+        }
+        const name = nameInput || email.split("@")[0];
+        state.user = { name, email, role: "CUSTOMER" };
+        document.getElementById("authForm").reset();
+        authModal.classList.add("hidden"); authModal.classList.remove("flex");
+        showToast(`Account created! Welcome, ${name}`, "user-check");
+        renderAll();
+        switchView("discover");
+        return;
+      }
+
+      // Login mode: Check seeded DB Admin account first
+      const adminMatch = seededUsers.find(u => u.email === email && u.password === password);
+      if (adminMatch) {
+        state.user = { name: adminMatch.name, email: adminMatch.email, role: "ADMIN" };
+        document.getElementById("authForm").reset();
+        authModal.classList.add("hidden"); authModal.classList.remove("flex");
+        showToast("Signed in as Admin (Seeded DB Account)", "shield-check");
+        renderAll();
+        switchView("admin");
+        return;
+      }
+
+      // Any other valid login logs in as Customer
+      if (email === "admin@kitabnest.pk") {
+        showToast("Incorrect password for seeded Admin account.", "shield-alert");
+        return;
+      }
+      const name = email.split("@")[0];
+      state.user = { name, email, role: "CUSTOMER" };
+      document.getElementById("authForm").reset();
+      authModal.classList.add("hidden"); authModal.classList.remove("flex");
+      showToast(`Welcome back, ${name}!`, "user-check");
+      renderAll();
+      switchView("discover");
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      state.user = null;
+      showToast("Signed out safely.", "log-out");
+      renderAll();
+      switchView("discover");
+    };
+
+    document.getElementById("toggleAddBookBtn").onclick = () => document.getElementById("adminAddBookForm").classList.toggle("hidden");
+    document.getElementById("cancelAddBookBtn").onclick = () => document.getElementById("adminAddBookForm").classList.add("hidden");
+    document.getElementById("adminAddBookForm").onsubmit = (e) => {
+      e.preventDefault();
+      const newBook = { id: Date.now(), title: document.getElementById("newTitle").value.trim(), author: document.getElementById("newAuthor").value.trim(), category: document.getElementById("newCategory").value, language: document.getElementById("newLanguage").value, price: Number(document.getElementById("newPrice").value), stock: Number(document.getElementById("newStock").value), rating: 4.5, reviewCount: 0, pages: 280, year: 2026, publisher: "KitabNest Press", tags: ["new-arrival"], palette: ["#3A2418", "#A88462"], desc: "Freshly added title from the KitabNest Admin Studio.", reviews: [] };
+      state.books.unshift(newBook);
+      document.getElementById("adminAddBookForm").reset();
+      document.getElementById("adminAddBookForm").classList.add("hidden");
+      renderAll();
+      showToast(`Added "${newBook.title}" to catalogue`, "plus-circle");
+    };
+
+    
+    // ===================== SAMPLE BOOK READER (LOOK INSIDE) =====================
+    const readerState = { book: null, page: 0, fontSize: 17 };
+
+    function getSamplePages(book) {
+      return [
+        [
+          `Chapter 1 — Opening Excerpt`,
+          `"${book.desc}"`,
+          `In the quiet hours when the city slows down and a warm cup of chai sits beside the desk, stories like ${book.title} remind us why readers keep coming back to paper pages. Written by ${book.author} and published by ${book.publisher} (${book.year}), this edition spans ${book.pages} carefully typeset pages.`,
+          `Every great book begins with a single sentence that stays with you longer than expected—inviting you to pause, reflect, and see familiar streets in a gentler light.`
+        ],
+        [
+          `End of Free Preview`,
+          `You're reading the complimentary "Look Inside" sample of ${book.title}. To keep the project aligned with the physical bookstore scope (without hosting full copyrighted e-books), only this excerpt is previewed online.`,
+          `Love the vibe so far? Save it to your My Nest shelf to read later, or tap "Buy Hardcover" below to place a Cash on Delivery order and get the full ${book.pages}-page print edition delivered to your doorstep.`
+        ]
+      ];
+    }
+
+    function renderReaderPage() {
+      if (!readerState.book) return;
+      const pages = getSamplePages(readerState.book);
+      const body = document.getElementById("readerBody");
+      body.style.fontSize = `${readerState.fontSize}px`;
+      body.innerHTML = pages[readerState.page].map((p, idx) =>
+        idx === 0
+          ? `<h4 class="font-bold text-xl text-[#A88462] text-center mb-2">${escapeHtml(p)}</h4>`
+          : `<p>${escapeHtml(p)}</p>`
+      ).join("");
+      document.getElementById("readerPageLabel").textContent = `Sample Page ${readerState.page + 1} of ${pages.length}`;
+      document.getElementById("readerProgress").style.width = `${((readerState.page + 1) / pages.length) * 100}%`;
+      document.getElementById("readerPrevBtn").disabled = readerState.page === 0;
+      document.getElementById("readerNextBtn").disabled = readerState.page === pages.length - 1;
+    }
+
+    function openSampleReader(bookId) {
+      const book = state.books.find(b => b.id === Number(bookId));
+      if (!book) return;
+      readerState.book = book;
+      readerState.page = 0;
+      document.getElementById("readerTitle").textContent = `${book.title} — ${book.author}`;
+      renderReaderPage();
+      const rm = document.getElementById("readerModal");
+      rm.classList.remove("hidden");
+      rm.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("closeReaderBtn").onclick = () => {
+      document.getElementById("readerModal").classList.add("hidden");
+      document.getElementById("readerModal").classList.remove("flex");
+    };
+    document.getElementById("readerPrevBtn").onclick = () => { if (readerState.page > 0) { readerState.page--; renderReaderPage(); } };
+    document.getElementById("readerNextBtn").onclick = () => { readerState.page = Math.min(1, readerState.page + 1); renderReaderPage(); };
+    document.getElementById("readerFontInc").onclick = () => { readerState.fontSize = Math.min(24, readerState.fontSize + 1); renderReaderPage(); };
+    document.getElementById("readerFontDec").onclick = () => { readerState.fontSize = Math.max(13, readerState.fontSize - 1); renderReaderPage(); };
+    document.getElementById("readerBuyBtn").onclick = (e) => {
+      if (readerState.book) addToCart(readerState.book.id, e.currentTarget);
+      document.getElementById("readerModal").classList.add("hidden");
+      document.getElementById("readerModal").classList.remove("flex");
+    };
+    document.querySelectorAll("[data-reader-theme]").forEach(btn => {
+      btn.onclick = () => {
+        const shell = document.getElementById("readerShell");
+        const t = btn.dataset.readerTheme;
+        if (t === "cream") { shell.style.background = "#F8F3EC"; shell.style.color = "#1A120E"; }
+        if (t === "sepia") { shell.style.background = "#EFE2CE"; shell.style.color = "#3A2418"; }
+        if (t === "night") { shell.style.background = "#1A120E"; shell.style.color = "#E8DCCB"; }
+      };
+    });
+
+    
+    document.addEventListener("click", (e) => {
+      const archBtn = e.target.closest("[data-toggle-active]");
+      if (archBtn) {
+        const b = state.books.find(x => x.id === Number(archBtn.dataset.toggleActive));
+        if (b) {
+          b.isActive = b.isActive === false ? true : false;
+          renderAll();
+          showToast(b.isActive ? `Restored "${b.title}"` : `Archived "${b.title}" (is_active = 0)`, "archive");
+        }
+      }
+    });
+
+    const profForm = document.getElementById("profileForm");
+    if (profForm) profForm.onsubmit = (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      state.user.name = document.getElementById("profName").value.trim();
+      state.user.phone = document.getElementById("profPhone").value.trim();
+      state.user.address = document.getElementById("profAddress").value.trim();
+      renderAll();
+      showToast("Profile updated successfully!", "check-circle-2");
+    };
+
+    const contactForm = document.getElementById("contactForm");
+    if (contactForm) contactForm.onsubmit = (e) => {
+      e.preventDefault();
+      contactForm.reset();
+      showToast("Message sent! We'll reply soon.", "send");
+    };
+
+    
+    const newsForm = document.getElementById("newsletterForm");
+    if (newsForm) newsForm.onsubmit = (e) => {
+      e.preventDefault();
+      const email = document.getElementById("newsletterEmail").value.trim();
+      newsForm.reset();
+      showToast(`Subscribed ${email} to Sunday Reading Letter!`, "mail-check");
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
